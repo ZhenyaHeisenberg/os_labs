@@ -153,8 +153,6 @@ DWORD WINAPI exec_thread(LPVOID arg) {
     } else {
         reply[size] = '\0';
         if (strncmp(reply, "OK ", 3) == 0) {
-            // Важно: вывод из потока может перемешиваться с главным,
-            // но для лабы это нормально.
             printf("Ok:%d: %s\n", task->id, reply + 3);
         } else {
             printf("Error:%d: Custom error\n", task->id);
@@ -231,9 +229,11 @@ int main() {
         if (sscanf(line, "%s", cmd) != 1) continue;
 
         if (strcmp(cmd, "create") == 0) {
-            int id, parent;
-            if (sscanf(line, "%*s %d %d", &id, &parent) == 2) {
+            int id;
+            if (sscanf(line, "%*s %d", &id) == 1) {
                 cmd_create(id);
+            } else {
+                printf("Error: Invalid command format\n");
             }
         } else if (strcmp(cmd, "exec") == 0) {
             int id;
